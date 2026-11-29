@@ -185,6 +185,23 @@ h1,h2,h3{font-family:var(--display);font-weight:500;text-wrap:balance;margin:0;l
 .cpill svg{width:12px;height:12px}
 .ccard:hover .cpill{transform:translateX(3px)}
 @media(max-width:560px){main .ccard .cpill{padding:8px 12px;font-size:12.5px;gap:5px}}
+.trends{display:flex;flex-direction:column;gap:18px}
+.trend-legend{display:grid;gap:6px;font-size:13px;color:var(--muted)}
+.trend-legend span{display:flex;gap:8px;align-items:baseline}
+.tdot{display:inline-block;width:10px;height:10px;border-radius:50%;flex:none}
+.trend-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.trend-card{padding:16px;border-radius:14px;background:#F6E8EA;border:1px solid color-mix(in srgb,var(--gold) 28%,transparent)}
+.trend-card:nth-child(even){background:#F5EDE1}
+.trend-card h3{font-family:var(--display);font-weight:400;font-size:21px;margin:0 0 12px}
+.trend-btns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.trend-btns.wide{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}
+.tbtn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:10px 12px;border-radius:999px;font-size:13.5px;font-weight:500;text-decoration:none;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer;font-family:inherit}
+.tbtn svg{width:11px;height:11px}
+.tbtn.t0,.tdot.t0{background:var(--rose);color:var(--rose-ink);border-color:var(--rose)}
+.tbtn.t1,.tdot.t1{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.tdot.t2,.tdot.t3{background:var(--surface);border:1px solid var(--ink)}
+.tbtn.mine{border-color:var(--rose);color:var(--rose)}
+.trend-sub{font-family:var(--display);font-weight:400;font-size:22px;margin:6px 0 0}
 /* Shop-the-look list: pieces without their own photo, each on a soft colored tile */
 .look{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:12px}
 .look.after{margin-top:30px}
@@ -990,6 +1007,35 @@ function dayChart(rows){
   });
   return '<div class="chart-wrap"><svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Visitantes por día">'+g+'</svg></div>';
 }
+/* Trends: one tap opens Amazon's live lists of what is selling and rising, per category */
+var TREND_CATS = [
+  ["Moda de mujer", "fashion/7147440011"], ["Ropa de mujer", "fashion/1040660"], ["Zapatos de mujer", "fashion/679337011"],
+  ["Bolsos", "fashion/15743631"], ["Joyería y accesorios", "fashion/7192394011"], ["Belleza", "beauty"],
+  ["Cocina", "kitchen"], ["Hogar y decoración", "home-garden"]
+];
+var TREND_LISTS = [
+  ["movers-and-shakers", "Suben ahora", "Lo que más subió en ventas en las últimas 24 horas: lo que viene."],
+  ["bestsellers", "Más vendidos", "Lo que más se vende ahora mismo."],
+  ["new-releases", "Lo nuevo", "Lanzamientos recientes que ya se venden bien."],
+  ["most-wished-for", "Más deseados", "Lo que la gente guarda para comprar o regalar."]
+];
+function viewTrends(){
+  var h = '<div class="trends"><p class="hint">Toca un botón y se abre la lista en vivo de Amazon. Empieza por <b>Suben ahora</b>: ahí salen los productos antes de que todo el mundo los tenga.</p>';
+  h += '<div class="trend-legend">' + TREND_LISTS.map(function(l, i){ return '<span><b class="tdot t'+i+'"></b>'+l[1]+': '+l[2]+'</span>'; }).join("") + '</div>';
+  h += '<div class="trend-grid">' + TREND_CATS.map(function(c){
+    return '<section class="trend-card"><h3>'+c[0]+'</h3><div class="trend-btns">' + TREND_LISTS.map(function(l, i){
+      return '<a class="tbtn t'+i+'" href="https://www.amazon.com/gp/'+l[0]+'/'+c[1]+'" target="_blank" rel="noopener">'+l[1]+' '+ARROW+'</a>';
+    }).join("") + '</div></section>';
+  }).join("") + '</div>';
+  h += '<h3 class="trend-sub">Para ver qué viene en moda</h3><div class="trend-btns wide">'+
+    '<a class="tbtn" href="https://trends.pinterest.com/" target="_blank" rel="noopener">Pinterest Trends '+ARROW+'</a>'+
+    '<a class="tbtn" href="https://www.tiktok.com/tag/amazonfashion" target="_blank" rel="noopener">TikTok #amazonfashion '+ARROW+'</a>'+
+    '<a class="tbtn" href="https://www.tiktok.com/tag/amazonfinds" target="_blank" rel="noopener">TikTok #amazonfinds '+ARROW+'</a>'+
+    '<a class="tbtn" href="https://trends.google.com/trending?geo=US" target="_blank" rel="noopener">Google Trends '+ARROW+'</a>'+
+    '<button class="tbtn mine" data-act="tab" data-tab="stats">Mis más clicados (Estadísticas)</button></div>';
+  h += '<p class="hint">Rutina: 2 o 3 veces por semana abre <b>Suben ahora → Moda de mujer</b>, escoge 3 a 5 piezas que combinen con tu estilo, confirma en Pinterest o TikTok y arma tu outfit. Luego mira en Estadísticas cuáles reciben más clics.</p></div>';
+  return h;
+}
 function viewStats(){
   var st = A.stats;
   if (!st){ setTimeout(function(){ loadStats(30); }, 0); return '<div class="editor"><p class="prog">Cargando estadísticas…</p></div>'; }
@@ -1132,7 +1178,7 @@ function viewAdmin(){
   var h = header("") + '<main class="wrap adm">';
   h += '<div class="adm-bar"><div><h1>Panel</h1><div id="save-state" class="save-state"></div></div>'+
     '<div style="display:flex;gap:8px;flex-wrap:wrap"><a class="sbtn" href="/" style="text-decoration:none">Ver sitio</a><button class="sbtn" data-act="logout">Salir</button></div></div>';
-  var tabs = [["collections","Colecciones"],["products","Productos"],["categories","Categorías"],["policies","Políticas"],["stats","Estadísticas"],["settings","Bienvenida y ajustes"]];
+  var tabs = [["collections","Colecciones"],["products","Productos"],["categories","Categorías"],["policies","Políticas"],["stats","Estadísticas"],["trends","Tendencias"],["settings","Bienvenida y ajustes"]];
   h += '<div class="tabs" role="tablist">'+tabs.map(function(t){ return '<button class="tab'+(A.tab===t[0]?' on':'')+'" data-act="tab" data-tab="'+t[0]+'">'+t[1]+'</button>'; }).join("")+'</div>';
   if (A.edit) h += A.edit.kind==="p" ? editProduct() : editCollection();
   else if (A.tab==="collections") h += listCollections();
@@ -1140,6 +1186,7 @@ function viewAdmin(){
   else if (A.tab==="categories") h += listCategories();
   else if (A.tab==="policies") h += listPolicies();
   else if (A.tab==="stats") h += viewStats();
+  else if (A.tab==="trends") h += viewTrends();
   else h += editSettings();
   return h + '</main>';
 }
