@@ -202,6 +202,9 @@ h1,h2,h3{font-family:var(--display);font-weight:500;text-wrap:balance;margin:0;l
 .tdot.t2,.tdot.t3{background:var(--surface);border:1px solid var(--ink)}
 .tbtn.mine{border-color:var(--rose);color:var(--rose)}
 .trend-sub{font-family:var(--display);font-weight:400;font-size:22px;margin:6px 0 0}
+.sbtn[data-copy]{display:inline-flex;align-items:center;gap:6px}
+.sbtn[data-copy] svg{width:14px;height:14px;flex:none}
+.sbtn.net-copy{color:var(--net);border-color:color-mix(in srgb,var(--net) 40%,transparent);font-size:13px;padding:7px 10px}
 /* Shop-the-look list: pieces without their own photo, each on a soft colored tile */
 .look{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:12px}
 .look.after{margin-top:30px}
@@ -526,6 +529,11 @@ function toast(msg){
   t.textContent = msg; t.hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(function(){ t.hidden = true; }, 3200);
 }
 var LINK_ICON = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6.5 9.5 9.5 6.5M7 4.5l1.3-1.3a2.5 2.5 0 0 1 3.5 3.5L10.5 8M9 11.5l-1.3 1.3a2.5 2.5 0 0 1-3.5-3.5L5.5 8" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>';
+/* Admin: one button per network copies the link already tagged, so Estadísticas shows where people came from */
+var NETS = [["facebook","Facebook","#1877F2"],["instagram","Instagram","#C13584"],["pinterest","Pinterest","#B7081B"],["tiktok","TikTok","#111111"]];
+function netBtns(path){
+  return NETS.map(function(n){ return '<button class="sbtn net-copy" style="--net:'+n[2]+'" data-copy="'+esc(path)+'?utm_source='+n[0]+'" title="Copiar el enlace para '+n[1]+'">'+n[1]+'</button>'; }).join("");
+}
 function shareRow(path, title){
   if (!isOwner()) return "";
   return '<div class="share-row">'+(typeof navigator.share === "function" ? '<button type="button" class="sbtn share-btn" data-share="'+esc(path)+'" data-title="'+esc(title)+'">'+T("share")+'</button>' : '')+
@@ -1198,6 +1206,7 @@ function listCollections(){
     h += '<div class="arow">'+thumb(c.image,'<div class="ph"><b>'+esc(c.title.charAt(0))+'</b></div>')+'<div class="ainfo"><b>'+esc(c.title)+'</b><small>'+(c.featured?'Destacada · ':'')+collProducts(c).length+' productos · '+esc(catLabel(c.category))+(c.example?' · Ejemplo':'')+'</small></div><div class="aact">'+
       '<button class="sbtn icon" data-act="move" data-kind="c" data-id="'+c.id+'" data-d="-1"'+(i===0?' disabled':'')+' aria-label="Subir">↑</button><button class="sbtn icon" data-act="move" data-kind="c" data-id="'+c.id+'" data-d="1"'+(i===S.collections.length-1?' disabled':'')+' aria-label="Bajar">↓</button>'+
       '<button class="sbtn" data-copy="'+esc(urlColl(c))+'" title="Copiar el enlace de este outfit">'+LINK_ICON+' Enlace</button>'+
+      netBtns(urlColl(c))+
       '<button class="sbtn" data-act="edit" data-kind="c" data-id="'+c.id+'">Editar</button></div></div>';
   });
   return h + '</div>';
@@ -1217,6 +1226,7 @@ function listProducts(){
     h += '<div class="arow">'+thumb(p.image, phProduct(p))+'<div class="ainfo"><b>'+esc(p.name)+'</b><small>'+esc(storeName(p))+' · '+esc(catLabel(p.category))+(inC?' · en '+inC+(inC===1?' colección':' colecciones'):'')+(linkFor(p)?'':' · sin enlace')+(p.example?' · Ejemplo':'')+'</small></div><div class="aact">'+
       (filtered?'':'<button class="sbtn icon" data-act="move" data-kind="p" data-id="'+p.id+'" data-d="-1"'+(i===0?' disabled':'')+' aria-label="Subir">↑</button><button class="sbtn icon" data-act="move" data-kind="p" data-id="'+p.id+'" data-d="1"'+(i===S.products.length-1?' disabled':'')+' aria-label="Bajar">↓</button>')+
       '<button class="sbtn" data-copy="'+esc(urlProd(p))+'" title="Copiar el enlace de este producto">'+LINK_ICON+' Enlace</button>'+
+      netBtns(urlProd(p))+
       '<select class="acat" data-pcat="'+p.id+'" aria-label="Categoría de '+esc(p.name)+'">'+(cat(p.category)?'':'<option value="" selected>Elige categoría…</option>')+catOptions(p.category)+'</select>'+
       '<button class="sbtn pri" data-act="edit" data-kind="p" data-id="'+p.id+'">Editar</button></div></div>';
   });
